@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G.E.M. 鄧紫棋音樂世界</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, "Noto Sans TC", sans-serif;
+  color: white;
+  background: linear-gradient(135deg, #160e25, #42265c, #171329);
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 750px;
+  margin: auto;
+}
+
+header {
+  text-align: center;
+  padding: 25px 0;
+}
+
+header h1 {
+  color: #e7c1ff;
+  letter-spacing: 3px;
+}
+
+header p {
+  color: #c4a6dc;
+}
+
+.banner {
+  text-align: center;
+  padding: 30px 15px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #76469c, #342047);
+  margin-bottom: 20px;
+}
+
+.banner h2 {
+  font-size: 28px;
+}
+
+.player {
+  background: #261b35;
+  padding: 18px;
+  border-radius: 18px;
+  margin-bottom: 20px;
+}
+
+iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
+  border-radius: 12px;
+  background: #140d1f;
+}
+
+#nowPlaying {
+  color: #e8c3ff;
+  margin-top: 0;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+button, .yt-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #a879db;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+button:hover, .yt-link:hover {
+  background: #c69be9;
+}
+
+.search {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #352744;
+  color: white;
+  margin: 15px 0;
+  outline: none;
+}
+
+.song {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px;
+  background: #30243e;
+  margin: 10px 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.song:hover {
+  background: #513665;
+}
+
+.song.active {
+  border: 1px solid #d9aaff;
+  background: #513665;
+}
+
+.song-name {
+  flex: 1;
+}
+
+.mini-yt {
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(168, 121, 219, 0.35);
+  color: #f3e4ff;
+  text-decoration: none;
+}
+
+.mini-yt:hover {
+  background: #a879db;
+  color: #fff;
+}
+
+.heart {
+  background: transparent;
+  color: #ff9ecb;
+  font-size: 20px;
+  padding: 5px;
+}
+
+.heart:hover {
+  background: transparent;
+}
+
+.random {
+  width: 100%;
+  margin: 10px 0 0;
+}
+
+.empty {
+  text-align: center;
+  color: #c4a6dc;
+  padding: 25px;
+}
+
+footer {
+  text-align: center;
+  color: #ad91c5;
+  padding: 25px;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+  <h1>💜 G.E.M. MUSIC 💜</h1>
+  <p>鄧紫棋專屬音樂世界</p>
+</header>
+
+<div class="banner">
+  <h2>G.E.M. 鄧紫棋</h2>
+  <p>讓音樂陪伴每一個時刻 ♡</p>
+  <p>🎤 我的專屬歌單 🎵</p>
+</div>
+
+<div class="player">
+
+  <h3 id="nowPlaying">🎧 請選擇一首歌曲</h3>
+
+  <iframe
+    id="youtube"
+    src=""
+    title="YouTube播放器"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allow="autoplay; encrypted-media; picture-in-picture"
+    allowfullscreen>
+  </iframe>
+
+  <div class="controls">
+    <button onclick="previousSong()">⏮ 上一首</button>
+    <a id="openYt" class="yt-link" href="#" target="_blank" rel="noopener noreferrer">↗ 在 YT 開啟</a>
+    <button onclick="nextSong()">下一首 ⏭</button>
+  </div>
+
+  <button class="random" onclick="randomSong()">
+    🔀 隨機播放
+  </button>
+
+</div>
+
+<h3>🎵 歌曲清單</h3>
+
+<input
+  class="search"
+  id="search"
+  placeholder="🔍 搜尋歌曲名稱..."
+  oninput="renderSongs()">
+
+<div id="songList"></div>
+
+<footer>
+  Made with 💜 for G.E.M.
+</footer>
+
+</div>
+
+<script>
+const songs = [
+  { name: "光年之外", id: "T4SimnaiktU" },
+  { name: "泡沫", id: "mGeiABBB5f8" },
+  { name: "倒數", id: "ma7r2HGqwXs" },
+  { name: "來自天堂的魔鬼", id: "FWtbGkpdoP4" },
+  { name: "多遠都要在一起", id: "D9ksLn6hZ7Q" },
+  { name: "喜歡你", id: "4OqXWzekVw4" },
+  { name: "再見", id: "Lhel0tzHE08" },
+  { name: "句號", id: "7XlqcS6B7WA" },
+  { name: "我的秘密", id: "8XcmT8-ZByA" },
+  { name: "A.I.N.Y.", id: "-gaB9ov-Om0" },
+  { name: "睡公主", id: "3FddFXcH6QY" },
+  { name: "新的心跳", id: "BGkdYqjc2N0" },
+  { name: "桃花諾", id: "SJHWJvOmpFY" },
+  { name: "摩天動物園", id: "A6gIat5xLWI" },
+  { name: "天空沒有極限", id: "gCQuEakOEFo" }
+];
+
+let currentIndex = -1;
+let favorites = [];
+
+try {
+  favorites = JSON.parse(localStorage.getItem("gemFavorites") || "[]");
+} catch (err) {
+  favorites = [];
+}
+
+function getWatchUrl(id) {
+  return "https://www.youtube.com/watch?v=" + encodeURIComponent(id);
+}
+
+function getEmbedUrl(id) {
+  return "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?autoplay=1";
+}
+
+function playSong(index) {
+  const song = songs[index];
+  currentIndex = index;
+
+  document.getElementById("youtube").src = getEmbedUrl(song.id);
+  document.getElementById("openYt").href = getWatchUrl(song.id);
+  document.getElementById("nowPlaying").textContent = "🎧 正在播放：" + song.name;
+
+  renderSongs();
+}
+
+function previousSong() {
+  if (currentIndex === -1) {
+    playSong(0);
+    return;
+  }
+  playSong((currentIndex - 1 + songs.length) % songs.length);
+}
+
+function nextSong() {
+  if (currentIndex === -1) {
+    playSong(0);
+    return;
+  }
+  playSong((currentIndex + 1) % songs.length);
+}
+
+function randomSong() {
+  let index;
+  do {
+    index = Math.floor(Math.random() * songs.length);
+  } while (songs.length > 1 && index === currentIndex);
+  playSong(index);
+}
+
+function toggleFavorite(index) {
+  const name = songs[index].name;
+  if (favorites.includes(name)) {
+    favorites = favorites.filter(x => x !== name);
+  } else {
+    favorites.push(name);
+  }
+  try {
+    localStorage.setItem("gemFavorites", JSON.stringify(favorites));
+  } catch (err) {}
+  renderSongs();
+}
+
+function renderSongs() {
+  const list = document.getElementById("songList");
+  const keyword = document.getElementById("search").value.trim().toLowerCase();
+
+  list.innerHTML = "";
+
+  const filtered = songs
+    .map((song, index) => ({ ...song, index }))
+    .filter(song => song.name.toLowerCase().includes(keyword));
+
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty">找不到歌曲 ♡</div>';
+    return;
+  }
+
+  filtered.forEach(song => {
+    const div = document.createElement("div");
+    div.className = "song";
+    if (song.index === currentIndex) {
+      div.classList.add("active");
+    }
+
+    const name = document.createElement("span");
+    name.className = "song-name";
+    name.textContent = "🎵 " + song.name;
+
+    const ytLink = document.createElement("a");
+    ytLink.className = "mini-yt";
+    ytLink.href = getWatchUrl(song.id);
+    ytLink.target = "_blank";
+    ytLink.rel = "noopener noreferrer";
+    ytLink.textContent = "YT ↗";
+    ytLink.onclick = (event) => {
+      event.stopPropagation();
+    };
+
+    const heart = document.createElement("button");
+    heart.className = "heart";
+    heart.textContent = favorites.includes(song.name) ? "♥" : "♡";
+    heart.onclick = (event) => {
+      event.stopPropagation();
+      toggleFavorite(song.index);
+    };
+
+    div.appendChild(name);
+    div.appendChild(ytLink);
+    div.appendChild(heart);
+    div.onclick = () => playSong(song.index);
+
+    list.appendChild(div);
+  });
+}
+
+document.getElementById("openYt").href = getWatchUrl(songs[0].id);
+renderSongs();
+</script>
+
+</body>
+</html>
